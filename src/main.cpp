@@ -1014,6 +1014,11 @@ void setup() {
         const auto type = static_cast<Switch::Type>(config.get<int>("hardware.switches.steam.type"));
         const auto mode = static_cast<Switch::Mode>(config.get<int>("hardware.switches.steam.mode"));
         steamSwitch = new IOSwitch(PIN_STEAMSWITCH, GPIOPin::IN_HARDWARE, type, mode, mode);
+
+        // A steam toggle switch that is already on at power-up is not a switch-on: start from its position
+        if (type == Switch::TOGGLE) {
+            currStateSteamSwitch = steamSwitch->isPressed();
+        }
     }
 
     if (config.get<bool>("hardware.switches.brew.enabled")) {
@@ -1213,6 +1218,7 @@ void setup() {
         if (powerSwitch->isPressed()) {
             setRuntimePidState(true);
             machineState = kPidNormal;
+            resetStandbyTimer(kPidNormal);
         }
         else {
             setRuntimePidState(false);

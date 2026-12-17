@@ -10,6 +10,12 @@
 #include "Logger.h"
 IOSwitch::IOSwitch(const int pinNumber, const GPIOPin::Type pinType, const Type switchType, const Mode mode, const uint8_t initialState) :
     Switch(switchType, mode), gpio(pinNumber, pinType), lastState(initialState), currentState(LOW) {
+    // A toggle switch reports its position from the start. Otherwise it reads as off for the first
+    // debounce interval, and a switch that is already on at power-up looks like it was just switched on.
+    if (type_ == TOGGLE) {
+        lastState = gpio.read();
+        currentState = lastState ^ mode_;
+    }
 }
 
 bool IOSwitch::isPressed() {
